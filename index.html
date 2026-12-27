@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CDI - Cat Digital ID</title>
-<meta name="claude:search" content="CDI, Cat Digital ID. Make a pixel ID card for your cat and mint it on Solana.">
+<title>UCI - Unique Cat Identifier</title>
+<meta name="claude:search" content="UCI, Unique Cat Identifier. Make a pixel ID card for your cat and mint it on Solana.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#1c1b3a radial-gradient(#3a3770 1.5px,transparent 2px) 0 0/28px 28px;color:#fdf6e3;font:16px/1.4 ui-monospace,Menlo,Consolas,monospace}
 header{display:flex;gap:14px;align-items:center;flex-wrap:wrap;max-width:980px;margin:0 auto;padding:16px}
@@ -22,7 +22,7 @@ dialog{background:#fdf6e3;color:#14132b;border:4px solid #0d0c1f;width:min(92vw,
 footer{text-align:center;padding:24px 16px;font-size:13px;opacity:.75}
 </style></head><body>
 <div class="banner" id="net">Minting is LIVE and costs real SOL. Coin launch is still a preview.</div>
-<header><div class="logo">&#128008; CDI</div><button id="tMint" class="on">Mint ID</button><button id="tLaunch">Launch coin</button><button id="wallet">Connect wallet</button></header>
+<header><div class="logo">&#128008; UCI</div><button id="tMint" class="on">Mint ID</button><button id="tLaunch">Launch coin</button><button id="wallet">Connect wallet</button></header>
 <h1 id="title">Sit still. Good luck.</h1>
 
 <div class="stage"><canvas id="scene" width="160" height="96" aria-label="A pixel cat sitting on a chair in front of an old camera"></canvas></div>
@@ -35,7 +35,7 @@ footer{text-align:center;padding:24px 16px;font-size:13px;opacity:.75}
 <label for="bday">Birthday</label><input id="bday" type="date">
 <label for="sex">Sex</label><select id="sex"><option value="">Select</option><option>Female</option><option>Male</option><option>Unknown</option></select>
 <button class="go" id="mintBtn">Mint ID - 0.2 SOL</button>
-<small>0.2 SOL + about 0.004 SOL network costs. Mints an NFT to your wallet with your cat's name and ID number and the CDI picture. Your photo stays on your device, so download your card. No refunds.</small>
+<small>0.2 SOL + about 0.004 SOL network costs. Mints an NFT to your wallet with your cat's name and ID number and the UCI picture. Your photo stays on your device, so download your card. No refunds.</small>
 </section>
 <section><canvas id="card" width="640" height="400"></canvas><p style="text-align:center"><button id="dl">Download card</button></p></section>
 </main>
@@ -46,7 +46,7 @@ footer{text-align:center;padding:24px 16px;font-size:13px;opacity:.75}
 <label for="cname">Name</label><input id="cname" maxlength="32">
 <label for="tick">Ticker</label><input id="tick" maxlength="10">
 <label for="x">X link (optional)</label><input id="x">
-<label for="pair">Paired with</label><select id="pair"><option>SOL</option><option>CDI</option></select>
+<label for="pair">Paired with</label><select id="pair"><option>SOL</option><option>UCI</option></select>
 <label for="buy">Your first buy in SOL (optional)</label><input id="buy" type="number" min="0" step="0.01" placeholder="0">
 <button class="go" id="launchBtn">Launch coin (preview)</button>
 <small>Launches on pump.fun from your own wallet. Every cost and our site fee are shown before you sign. Meme coins can go to zero.</small>
@@ -55,7 +55,7 @@ footer{text-align:center;padding:24px 16px;font-size:13px;opacity:.75}
 </main>
 <section class="shelf"><h2 id="shelfTitle">My cats</h2><div id="cats" class="items"></div><div id="coins" class="items hide"></div></section>
 <dialog id="dlg"><div id="body"></div><div class="acts"><button id="ok">Confirm</button><button id="no">Close</button></div></dialog>
-<footer>CDI is a fun collectible, not a government ID or a pet registry. Not affiliated with pump.fun.</footer>
+<footer>UCI is a fun collectible, not a government ID or a pet registry. Not affiliated with pump.fun.</footer>
 <script src="mint.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -64,9 +64,9 @@ function pixel(ctx,img,x,y,s,n){const t=document.createElement('canvas');t.width
  t.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,n,n);ctx.imageSmoothingEnabled=false;ctx.drawImage(t,x,y,s,s)}
 function face(ctx,x,y,s){const g=["................",".X............X.",".XX..........XX.",".XoX........XoX.",".XooXXXXXXXXooX.",".XooooooooooooX.",".XooooooooooooX.",".XooEEooooEEooX.",".XooEEooooEEooX.",".XooooooooooooX.",".XoooooPPoooooX.",".XooooXooXooooX.","..XooooooooooX..","...XXXXXXXXXX...","................","................"];
  const c={X:'#14132b',o:'#ffb45c',E:'#14132b',P:'#ff8fb1'};g.forEach((r,j)=>[...r].forEach((k,i)=>{if(c[k]){ctx.fillStyle=c[k];ctx.fillRect(x+i*s/16,y+j*s/16,s/16+.5,s/16+.5)}}))}
-function idNo(){let h=7;for(const ch of $('name').value+$('breed').value+$('bday').value)h=(h*31+ch.charCodeAt(0))>>>0;return 'CDI-'+h.toString(36).toUpperCase().padStart(7,'0')}
+function idNo(){let h=7;for(const ch of $('name').value+$('breed').value+$('bday').value)h=(h*31+ch.charCodeAt(0))>>>0;return 'UCI-'+h.toString(36).toUpperCase().padStart(7,'0')}
 function draw(){const c=$('card').getContext('2d');c.fillStyle='#fdf6e3';c.fillRect(0,0,640,400);c.fillStyle='#7ef0c4';c.fillRect(0,0,640,66);
- c.fillStyle='#14132b';c.font='bold 26px monospace';c.fillText('CDI / CAT DIGITAL ID',24,42);
+ c.fillStyle='#14132b';c.font='bold 26px monospace';c.fillText('UCI / UNIQUE CAT IDENTIFIER',24,42);
  c.fillStyle='#bfe3ff';c.fillRect(24,90,240,240);cat?pixel(c,cat,24,90,240,64):face(c,24,90,240);c.lineWidth=5;c.strokeStyle='#14132b';c.strokeRect(24,90,240,240);
  const row=(l,v,y)=>{c.fillStyle='#6b6890';c.font='bold 16px monospace';c.fillText(l,290,y);c.fillStyle='#14132b';c.font='bold 26px monospace';c.fillText(v||'-',290,y+30,326)};
  row('NAME',$('name').value||'Your cat',108);row('BREED',$('breed').value,172);row('BIRTHDAY',$('bday').value,236);row('SEX',$('sex').value,300);
@@ -98,7 +98,7 @@ $('mintBtn').onclick=async()=>{if(busy)return;const nm=$('name').value.trim();if
  const p=await connect();if(!p)return;
  show('<h3>Mint this ID?</h3>'+lines([['Mint price','0.2 SOL'],['Network costs','about 0.004 SOL'],['Network',DEV?'devnet (test)':'mainnet (real)']])+'<p style="overflow-wrap:anywhere">Paid to '+CDI.TREASURY+'. No refunds.</p>',()=>doMint(p,nm))};
 async function doMint(p,nm){busy=true;$('mintBtn').disabled=true;$('mintBtn').textContent='Approve in your wallet...';const id=idNo();let sig;
- try{const out=await CDI.mint(p,RPC,'CDI '+id.slice(4)+' '+nm,s=>{sig=s;$('mintBtn').textContent='Confirming...'});
+ try{const out=await CDI.mint(p,RPC,'UCI '+id.slice(4)+' '+nm,s=>{sig=s;$('mintBtn').textContent='Confirming...'});
   minted=id;draw();cats.unshift($('card').toDataURL());save();shelf();
   show('<h3>Minted</h3><p>Your cat ID is in your wallet. Download the card to keep the photo version.</p><p>'+scan('token',out.asset)+'<br>'+scan('tx',out.signature)+'</p>')}
  catch(e){show(sig?'<h3>Sent, not confirmed yet</h3><p>Check this before trying again, so you do not pay twice.</p><p>'+scan('tx',sig)+'</p>':'<h3>Mint did not go through</h3><p id="err"></p>');if(!sig)$('err').textContent=String(e.message||e).slice(0,220)}
@@ -106,7 +106,7 @@ async function doMint(p,nm){busy=true;$('mintBtn').disabled=true;$('mintBtn').te
 function save(){try{localStorage.setItem('cdiCats'+(DEV?'Dev':''),JSON.stringify(cats.slice(0,12)))}catch(e){}}
 $('launchBtn').onclick=()=>{const name=$('cname').value.trim(),tick=$('tick').value.trim().replace(/^\$/,'').toUpperCase(),buy=Math.max(0,+$('buy').value||0),pair=$('pair').value;
  if(!coinImg||!name||!tick)return show('<p>Add a coin image, name and ticker first.</p>');
- show('<h3>Launch this coin?</h3><div id="sum"></div>'+lines([['Paired with',pair],['Site fee (suggested)','0.02 SOL'],['Network costs','shown by wallet'],['Your first buy',buy+' SOL'+(pair==='CDI'&&buy?' worth of CDI':'')],['Charged now','nothing (preview)']])+'<p>Meme coins can go to zero.</p>',
+ show('<h3>Launch this coin?</h3><div id="sum"></div>'+lines([['Paired with',pair],['Site fee (suggested)','0.02 SOL'],['Network costs','shown by wallet'],['Your first buy',buy+' SOL'+(pair==='UCI'&&buy?' worth of UCI':'')],['Charged now','nothing (preview)']])+'<p>Meme coins can go to zero.</p>',
  ()=>{coins.unshift({name,tick,pair,img:$('coin').toDataURL()});shelf();show('<h3>Preview launch done</h3><p>No real coin was created.</p>')});
  $('sum').textContent=name+' $'+tick};
 $('dl').onclick=()=>{const u=$('card').toDataURL(),a=el('a');a.download='cat-id.png';a.href=u;a.click();
