@@ -47,10 +47,10 @@ footer{text-align:center;padding:24px 16px;font-size:13px;opacity:.75}
 <label for="x">X link (optional)</label><input id="x">
 <label for="pair">Paired with</label><select id="pair"><option>SOL</option><option>UCI</option></select>
 <label for="buy">Your first buy in SOL (optional)</label><input id="buy" type="number" min="0" step="0.01" placeholder="0">
-<button class="go" id="launchBtn">Launch coin (preview)</button>
-<small>Preview for now: no coin is created yet. It will launch on pump.fun from your own wallet. Every cost and our site fee are shown before you sign. Meme coins can go to zero.</small>
+<button class="go" id="launchBtn" disabled>Launching opens soon</button>
+<small>Meme coins can go to zero.</small>
 </section>
-<section><canvas id="coin" width="500" height="500"></canvas></section>
+<section><canvas id="coin" width="500" height="500"></canvas><p style="text-align:center;font-weight:700">Launching coins will be available once the UCI coin is created and ready to be paired with.</p></section>
 </main>
 <section class="shelf"><h2 id="shelfTitle">My cats</h2><div id="cats" class="items"></div><div id="coins" class="items hide"></div></section>
 <dialog id="dlg"><div id="body"></div><div class="acts"><button id="ok">Confirm</button><button id="no">Close</button></div></dialog>
@@ -82,7 +82,7 @@ function show(html,ok){$('body').innerHTML=html;onOk=ok||null;$('ok').classList.
 $('no').onclick=()=>$('dlg').close();$('ok').onclick=()=>{const f=onOk;$('dlg').close();f&&f()};
 const lines=a=>a.map(([l,v])=>'<div class="line"><span>'+l+'</span><b>'+v+'</b></div>').join('');
 function shelf(){const a=$('cats'),b=$('coins');a.replaceChildren();b.replaceChildren();
- if(!cats.length)a.append(el('p','No cats yet. Mint one above.'));if(!coins.length)b.append(el('p','No coins yet. Launch one above.'));
+ if(!cats.length)a.append(el('p','No cats yet. Mint one above.'));if(!coins.length)b.append(el('p','No coins yet.'));
  cats.forEach(u=>{const i=el('img');i.src=u;i.alt='Cat ID card';a.append(i)});
  coins.forEach(k=>{const d=el('div',null,'coinrow'),i=el('img');i.src=k.img;i.alt='';d.append(i,el('b',k.name+' $'+k.tick),el('div','Paired with '+k.pair));b.append(d)})}
 const DEV=new URLSearchParams(location.search).has('devnet');
