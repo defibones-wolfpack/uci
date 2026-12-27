@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CDI - Cat Digital ID</title>
+<meta name="claude:search" content="CDI, Cat Digital ID. Make a pixel ID card for your cat and mint it on Solana.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1c1b3a radial-gradient(#3a3770 1.5px,transparent 2px) 0 0/28px 28px;color:#fdf6e3;font:16px/1.4 ui-monospace,Menlo,Consolas,monospace}
+header{display:flex;gap:14px;align-items:center;flex-wrap:wrap;max-width:980px;margin:0 auto;padding:16px}
+.logo{font-size:30px;font-weight:900;color:#7ef0c4;margin-right:auto}
+button,.btn{font:inherit;font-weight:700;border:3px solid #0d0c1f;background:#fdf6e3;color:#14132b;padding:10px 16px;cursor:pointer;box-shadow:0 4px 0 #0d0c1f}
+button.on{background:#7ef0c4}button.go{background:#ff8fb1;width:100%;margin-top:16px}button:disabled{opacity:.6;cursor:not-allowed}
+h1{text-align:center;font-size:clamp(30px,6vw,56px);margin:14px 16px}
+main{max-width:980px;margin:0 auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px;align-items:start}
+.box{background:#fdf6e3;color:#14132b;border:4px solid #0d0c1f;padding:20px;min-width:0}
+label{display:block;font-weight:700;margin-top:12px}
+input,select{width:100%;font:inherit;padding:10px;border:3px solid #14132b;background:#fff}
+canvas{width:100%;height:auto;border:4px solid #0d0c1f;display:block}
+small{display:block;margin-top:10px}.hide{display:none!important}
+.banner{background:#ffd166;color:#14132b;text-align:center;font-weight:700;padding:8px 16px}
+dialog{background:#fdf6e3;color:#14132b;border:4px solid #0d0c1f;width:min(92vw,420px);padding:20px}dialog::backdrop{background:rgba(10,9,28,.75)}dialog img{width:100%}
+.line{display:flex;justify-content:space-between;gap:12px;border-bottom:2px dashed #14132b;padding:6px 0}.acts{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+.shelf{max-width:980px;margin:0 auto;padding:16px}.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}.items img{width:100%;border:4px solid #0d0c1f}.coinrow{background:#fdf6e3;color:#14132b;border:4px solid #0d0c1f;padding:12px;text-align:center;overflow-wrap:anywhere}
+.stage{max-width:948px;margin:0 auto;padding:0 16px}#scene{image-rendering:pixelated}a{color:inherit}
+footer{text-align:center;padding:24px 16px;font-size:13px;opacity:.75}
+</style></head><body>
+<div class="banner" id="net">Minting is LIVE and costs real SOL. Coin launch is still a preview.</div>
+<header><div class="logo">&#128008; CDI</div><button id="tMint" class="on">Mint ID</button><button id="tLaunch">Launch coin</button><button id="wallet">Connect wallet</button></header>
+<h1 id="title">Sit still. Good luck.</h1>
+
+<div class="stage"><canvas id="scene" width="160" height="96" aria-label="A pixel cat sitting on a chair in front of an old camera"></canvas></div>
+
+<main id="mint">
+<section class="box">
+<label for="photo">Cat photo</label><input id="photo" type="file" accept="image/*">
+<label for="name">Name</label><input id="name" maxlength="18">
+<label for="breed">Breed</label><input id="breed" maxlength="22" placeholder="orange menace">
+<label for="bday">Birthday</label><input id="bday" type="date">
+<label for="sex">Sex</label><select id="sex"><option value="">Select</option><option>Female</option><option>Male</option><option>Unknown</option></select>
+<button class="go" id="mintBtn">Mint ID - 0.2 SOL</button>
+<small>0.2 SOL + about 0.004 SOL network costs. Mints an NFT to your wallet with your cat's name and ID number and the CDI picture. Your photo stays on your device, so download your card. No refunds.</small>
+</section>
+<section><canvas id="card" width="640" height="400"></canvas><p style="text-align:center"><button id="dl">Download card</button></p></section>
+</main>
+
+<main id="launch" class="hide">
+<section class="box">
+<label for="cimg">Coin image</label><input id="cimg" type="file" accept="image/*">
+<label for="cname">Name</label><input id="cname" maxlength="32">
+<label for="tick">Ticker</label><input id="tick" maxlength="10">
+<label for="x">X link (optional)</label><input id="x">
+<label for="pair">Paired with</label><select id="pair"><option>SOL</option><option>CDI</option></select>
+<label for="buy">Your first buy in SOL (optional)</label><input id="buy" type="number" min="0" step="0.01" placeholder="0">
+<button class="go" id="launchBtn">Launch coin (preview)</button>
+<small>Launches on pump.fun from your own wallet. Every cost and our site fee are shown before you sign. Meme coins can go to zero.</small>
+</section>
+<section><canvas id="coin" width="500" height="500"></canvas></section>
+</main>
+<section class="shelf"><h2 id="shelfTitle">My cats</h2><div id="cats" class="items"></div><div id="coins" class="items hide"></div></section>
+<dialog id="dlg"><div id="body"></div><div class="acts"><button id="ok">Confirm</button><button id="no">Close</button></div></dialog>
+<footer>CDI is a fun collectible, not a government ID or a pet registry. Not affiliated with pump.fun.</footer>
+<script src="mint.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let cat=null, coinImg=null, minted='', cats=[], coins=[];
+function pixel(ctx,img,x,y,s,n){const t=document.createElement('canvas');t.width=t.height=n;const m=Math.min(img.width,img.height);
+ t.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,n,n);ctx.imageSmoothingEnabled=false;ctx.drawImage(t,x,y,s,s)}
+function face(ctx,x,y,s){const g=["................",".X............X.",".XX..........XX.",".XoX........XoX.",".XooXXXXXXXXooX.",".XooooooooooooX.",".XooooooooooooX.",".XooEEooooEEooX.",".XooEEooooEEooX.",".XooooooooooooX.",".XoooooPPoooooX.",".XooooXooXooooX.","..XooooooooooX..","...XXXXXXXXXX...","................","................"];
+ const c={X:'#14132b',o:'#ffb45c',E:'#14132b',P:'#ff8fb1'};g.forEach((r,j)=>[...r].forEach((k,i)=>{if(c[k]){ctx.fillStyle=c[k];ctx.fillRect(x+i*s/16,y+j*s/16,s/16+.5,s/16+.5)}}))}
+function idNo(){let h=7;for(const ch of $('name').value+$('breed').value+$('bday').value)h=(h*31+ch.charCodeAt(0))>>>0;return 'CDI-'+h.toString(36).toUpperCase().padStart(7,'0')}
+function draw(){const c=$('card').getContext('2d');c.fillStyle='#fdf6e3';c.fillRect(0,0,640,400);c.fillStyle='#7ef0c4';c.fillRect(0,0,640,66);
+ c.fillStyle='#14132b';c.font='bold 26px monospace';c.fillText('CDI / CAT DIGITAL ID',24,42);
+ c.fillStyle='#bfe3ff';c.fillRect(24,90,240,240);cat?pixel(c,cat,24,90,240,64):face(c,24,90,240);c.lineWidth=5;c.strokeStyle='#14132b';c.strokeRect(24,90,240,240);
+ const row=(l,v,y)=>{c.fillStyle='#6b6890';c.font='bold 16px monospace';c.fillText(l,290,y);c.fillStyle='#14132b';c.font='bold 26px monospace';c.fillText(v||'-',290,y+30,326)};
+ row('NAME',$('name').value||'Your cat',108);row('BREED',$('breed').value,172);row('BIRTHDAY',$('bday').value,236);row('SEX',$('sex').value,300);
+ c.font='bold 18px monospace';c.fillText(idNo(),24,372);c.fillText(minted===idNo()?'MINTED ON SOLANA':'NOT MINTED',430,372)}
+function drawCoin(){const c=$('coin').getContext('2d');c.clearRect(0,0,500,500);c.fillStyle='#ffd166';c.beginPath();c.arc(250,220,190,0,7);c.fill();c.lineWidth=10;c.strokeStyle='#0d0c1f';c.stroke();
+ c.save();c.beginPath();c.arc(250,220,150,0,7);c.clip();coinImg?pixel(c,coinImg,100,70,300,75):face(c,100,70,300);c.restore();
+ c.fillStyle='#fdf6e3';c.font='bold 44px monospace';c.textAlign='center';c.fillText('$'+($('tick').value.replace(/^\$/,'')||'TICKER').toUpperCase(),250,470,480)}
+function load(input,cb){input.onchange=()=>{const f=input.files[0];if(!f)return;const i=new Image();i.onload=()=>cb(i);i.onerror=()=>show('<p>That file is not an image this browser can read.</p>');i.src=URL.createObjectURL(f)}}
+load($('photo'),i=>{cat=i;draw();scene()});load($('cimg'),i=>{coinImg=i;drawCoin()});
+['name','breed','bday','sex'].forEach(i=>$(i).oninput=draw);$('tick').oninput=drawCoin;
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+let onOk=null;
+function show(html,ok){$('body').innerHTML=html;onOk=ok||null;$('ok').classList.toggle('hide',!ok);if(!$('dlg').open)$('dlg').showModal()}
+$('no').onclick=()=>$('dlg').close();$('ok').onclick=()=>{const f=onOk;$('dlg').close();f&&f()};
+const lines=a=>a.map(([l,v])=>'<div class="line"><span>'+l+'</span><b>'+v+'</b></div>').join('');
+function shelf(){const a=$('cats'),b=$('coins');a.replaceChildren();b.replaceChildren();
+ if(!cats.length)a.append(el('p','No cats yet. Mint one above.'));if(!coins.length)b.append(el('p','No coins yet. Launch one above.'));
+ cats.forEach(u=>{const i=el('img');i.src=u;i.alt='Cat ID card';a.append(i)});
+ coins.forEach(k=>{const d=el('div',null,'coinrow'),i=el('img');i.src=k.img;i.alt='';d.append(i,el('b',k.name+' $'+k.tick),el('div','Paired with '+k.pair));b.append(d)})}
+const DEV=new URLSearchParams(location.search).has('devnet');
+const RPC=DEV?'https://api.devnet.solana.com':'https://solana-rpc.publicnode.com';
+if(DEV)$('net').textContent='TEST MODE (devnet) - uses free test SOL. Coin launch is still a preview.';
+const provider=()=>window.phantom?.solana||window.solflare||window.solana;
+async function connect(){const p=provider();if(!p){show('<p>No Solana wallet found. Install Phantom or Solflare, or open this page inside the wallet app\'s browser.</p>');return null}
+ try{await p.connect();const k=p.publicKey.toString();$('wallet').textContent=k.slice(0,4)+'...'+k.slice(-4);return p}catch(e){return null}}
+const scan=(t,id)=>'<a target="_blank" rel="noopener" href="https://solscan.io/'+t+'/'+id+(DEV?'?cluster=devnet':'')+'">View on Solscan</a>';
+let busy=false;
+$('mintBtn').onclick=async()=>{if(busy)return;const nm=$('name').value.trim();if(!cat)return show('<p>Add a cat photo first.</p>');if(!nm)return show('<p>Give your cat a name first.</p>');
+ const p=await connect();if(!p)return;
+ show('<h3>Mint this ID?</h3>'+lines([['Mint price','0.2 SOL'],['Network costs','about 0.004 SOL'],['Network',DEV?'devnet (test)':'mainnet (real)']])+'<p style="overflow-wrap:anywhere">Paid to '+CDI.TREASURY+'. No refunds.</p>',()=>doMint(p,nm))};
+async function doMint(p,nm){busy=true;$('mintBtn').disabled=true;$('mintBtn').textContent='Approve in your wallet...';const id=idNo();let sig;
+ try{const out=await CDI.mint(p,RPC,'CDI '+id.slice(4)+' '+nm,s=>{sig=s;$('mintBtn').textContent='Confirming...'});
+  minted=id;draw();cats.unshift($('card').toDataURL());save();shelf();
+  show('<h3>Minted</h3><p>Your cat ID is in your wallet. Download the card to keep the photo version.</p><p>'+scan('token',out.asset)+'<br>'+scan('tx',out.signature)+'</p>')}
+ catch(e){show(sig?'<h3>Sent, not confirmed yet</h3><p>Check this before trying again, so you do not pay twice.</p><p>'+scan('tx',sig)+'</p>':'<h3>Mint did not go through</h3><p id="err"></p>');if(!sig)$('err').textContent=String(e.message||e).slice(0,220)}
+ finally{busy=false;$('mintBtn').disabled=false;$('mintBtn').textContent='Mint ID - 0.2 SOL'}}
+function save(){try{localStorage.setItem('cdiCats'+(DEV?'Dev':''),JSON.stringify(cats.slice(0,12)))}catch(e){}}
+$('launchBtn').onclick=()=>{const name=$('cname').value.trim(),tick=$('tick').value.trim().replace(/^\$/,'').toUpperCase(),buy=Math.max(0,+$('buy').value||0),pair=$('pair').value;
+ if(!coinImg||!name||!tick)return show('<p>Add a coin image, name and ticker first.</p>');
+ show('<h3>Launch this coin?</h3><div id="sum"></div>'+lines([['Paired with',pair],['Site fee (suggested)','0.02 SOL'],['Network costs','shown by wallet'],['Your first buy',buy+' SOL'+(pair==='CDI'&&buy?' worth of CDI':'')],['Charged now','nothing (preview)']])+'<p>Meme coins can go to zero.</p>',
+ ()=>{coins.unshift({name,tick,pair,img:$('coin').toDataURL()});shelf();show('<h3>Preview launch done</h3><p>No real coin was created.</p>')});
+ $('sum').textContent=name+' $'+tick};
+$('dl').onclick=()=>{const u=$('card').toDataURL(),a=el('a');a.download='cat-id.png';a.href=u;a.click();
+ show('<p>If nothing downloaded, press and hold (or right-click) the card to save it.</p><img alt="Your cat ID card" src="'+u+'">')};
+function tab(m){$('mint').classList.toggle('hide',!m);$('launch').classList.toggle('hide',m);$('tMint').classList.toggle('on',m);$('tLaunch').classList.toggle('on',!m);$('title').textContent=m?'Sit still. Good luck.':'Launch a catcoin';$('shelfTitle').textContent=m?'My cats':'My coins';$('cats').classList.toggle('hide',!m);$('coins').classList.toggle('hide',m)}
+$('tMint').onclick=()=>tab(true);$('tLaunch').onclick=()=>tab(false);
+$('wallet').onclick=connect;
+try{cats=JSON.parse(localStorage.getItem('cdiCats'+(DEV?'Dev':''))||'[]')}catch(e){}
+// scene: all original pixel art
+const CAT=["X.........X","XX.......XX","XoX.....XoX","XooXXXXXooX","XoEoooooEoX","XooooPooooX","XoooXoXoooX",".XXXXXXXXX."];
+function sprite(c,g,x,y,col,k=1){const m={X:'#14132b',o:col,E:'#14132b',P:'#ff8fb1'};g.forEach((r,j)=>[...r].forEach((ch,i)=>{if(m[ch]){c.fillStyle=m[ch];c.fillRect(x+i*k,y+j*k,k,k)}}))}
+function scene(){const c=$('scene').getContext('2d'),box=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};c.imageSmoothingEnabled=false;
+ box(0,0,160,96,'#33305f');const cols=['#ffb45c','#c9c7d8','#fdf6e3','#8d6a55','#6b6890'];
+ for(let j=0;j<5;j++)for(let i=0;i<9;i++){c.globalAlpha=.35;sprite(c,CAT,4+i*19-(j%2)*8,3+j*14,cols[(i*3+j)%5])}c.globalAlpha=1;
+ box(0,72,160,24,'#8a5a3b');for(let y=78;y<96;y+=6)box(0,y,160,1,'#6e442c');
+ for(let x=0;x<14;x++)box(x,0,1,70-(x%4<2?0:3),x%4<2?'#b83b5e':'#8f2a48');for(let x=146;x<160;x++)box(x,0,1,70-(x%4<2?0:3),x%4<2?'#b83b5e':'#8f2a48');
+ // old bellows camera on a tripod
+ [[34,50,-9],[34,50,0],[34,50,9]].forEach(([x,y,d])=>{for(let t=0;t<38;t++)box(Math.round(x+d*t/37),y+t,2,1,'#3b2416')});
+ box(22,30,18,20,'#14132b');box(23,31,16,18,'#7a4a2b');for(let k=0;k<5;k++){box(40+k*3,33-k*0+Math.floor(k/2),3,14-Math.floor(k/2)*2,k%2?'#14132b':'#4a4668')}
+ box(55,34,5,12,'#14132b');box(60,36,3,8,'#c9a24b');box(61,38,2,4,'#bfe3ff');box(26,26,8,4,'#c9a24b');box(20,36,2,8,'#c9a24b');
+ // chair
+ box(98,38,4,46,'#5b3320');box(132,38,4,46,'#5b3320');box(100,40,34,5,'#7a4a2b');box(100,50,34,3,'#7a4a2b');box(94,66,46,6,'#a0643c');box(96,72,4,18,'#5b3320');box(134,72,4,18,'#5b3320');
+ // cat body and tail
+ box(106,50,22,17,'#14132b');box(107,51,20,15,'#ffb45c');box(113,53,8,13,'#fdf6e3');box(108,63,6,4,'#fdf6e3');box(120,63,6,4,'#fdf6e3');box(128,60,9,4,'#ffb45c');box(135,52,4,11,'#ffb45c');
+ if(cat){box(105,28,24,24,'#14132b');const m=Math.min(cat.width,cat.height),t=document.createElement('canvas');t.width=t.height=22;t.getContext('2d').drawImage(cat,(cat.width-m)/2,(cat.height-m)/2,m,m,0,0,22,22);c.drawImage(t,106,29)}
+ else sprite(c,CAT,106,35,'#ffb45c',2)}
+draw();drawCoin();shelf();scene();
+</script></body></html>
